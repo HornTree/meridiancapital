@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meridian Capital</title>
+    <link rel="icon" type="image/png" href="meridian-logo.png">
+    <link rel="stylesheet" href="style.css?v=9">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <img src="meridian-logo.png" alt="Meridian Capital logo" class="brand-logo">
+            <div class="brand-text">Meridian<span> Capital</span></div>
+        </div>
+        <nav id="nav" aria-label="Main navigation">
+            <button class="nav-item" data-view="summary">Summary</button>
+            <button class="nav-item" data-view="portfolio">Portfolio</button>
+            <button class="nav-item" data-view="operations">Operations</button>
+            <button class="nav-item" data-view="evolution">Evolution</button>
+            <button class="nav-item" data-view="market">Market</button>
+            <button class="nav-item" data-view="reco">Recommendations</button>
+            <button class="nav-item" data-view="news">News</button>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="muted">Meridian Capital · Personal financial terminal · Euro exchanges (PEA)</p>
+                <h1 id="view-title">Summary</h1>
+            </div>
+            <div class="topbar-right">
+                <span id="market-chip" class="chip-status" title="Euronext Paris: Monday to Friday, 09:00–17:30 Paris time. Public holidays are not taken into account."></span>
+                <span id="last-update" class="muted small">Not updated yet</span>
+                <select id="auto-refresh" aria-label="Automatic refresh" title="Automatic refresh of portfolio prices and the Market page">
+                    <option value="0">Auto: off</option><option value="1">Auto: 1 min</option>
+                    <option value="5">Auto: 5 min</option><option value="15">Auto: 15 min</option>
+                </select>
+                <button id="add-button" class="btn primary">Add position</button>
+                <button id="refresh-button" class="btn" title="Shortcut: R">Refresh prices</button>
+            </div>
+        </header>
+
+        <div id="status" class="status" role="status" hidden>
+            <strong id="status-msg"></strong>
+            <small id="status-detail"></small>
+        </div>
+
+        <!-- SUMMARY -->
+        <p data-views="summary" class="kpi-group-title">Securities · rendement des titres (unrealized, prices only)</p>
+        <section data-views="summary" class="kpis" aria-label="Securities summary">
+            <div class="panel"><p class="muted">Market value</p><p class="kpi num" id="kpi-value">—</p></div>
+            <div class="panel"><p class="muted">Invested capital</p><p class="kpi num" id="kpi-cost">—</p></div>
+            <div class="panel"><p class="muted">Unrealized P&amp;L</p><p class="kpi num" id="kpi-pnl">—</p></div>
+            <div class="panel"><p class="muted">Unrealized return</p><p class="kpi num" id="kpi-ret">—</p></div>
+            <div class="panel"><p class="muted" id="kpi-change-label">Change since last update</p><p class="kpi num" id="kpi-change">—</p></div>
+        </section>
+        <p data-views="summary" id="kpi-note" class="muted note"></p>
+
+        <p data-views="summary" class="kpi-group-title">Global portfolio · performance globale (operations, dividends, fees and cash included)</p>
+        <section data-views="summary" class="kpis" aria-label="Global portfolio summary">
+            <div class="panel"><p class="muted">Realized P&amp;L</p><p class="kpi num" id="kpi-realized">—</p><p class="kpi-sub muted">from sell operations</p></div>
+            <div class="panel"><p class="muted">Dividends received</p><p class="kpi num" id="kpi-dividends">—</p><p class="kpi-sub muted">net amounts, as entered</p></div>
+            <div class="panel"><p class="muted">Fees paid</p><p class="kpi num" id="kpi-fees">—</p><p class="kpi-sub muted">standalone + trade fees</p></div>
+            <div class="panel"><p class="muted">Cash balance</p><p class="kpi num" id="kpi-cash">—</p><p class="kpi-sub muted">deposits − withdrawals ± operations</p></div>
+            <div class="panel"><p class="muted">Global gain</p><p class="kpi num" id="kpi-global">—</p><p class="kpi-sub muted">market value + cash − net deposits</p></div>
+            <div class="panel"><p class="muted">Global performance</p><p class="kpi num" id="kpi-global-ret">—</p><p class="kpi-sub muted" id="kpi-global-base">of net deposits</p></div>
+        </section>
+        <p data-views="summary" id="global-note" class="muted note"></p>
+
+        <section data-views="summary" class="panel" id="reliability-panel">
+            <div class="topbar compact">
+                <h2>Data reliability</h2>
+                <span id="rel-refresh" class="muted small"></span>
+            </div>
+            <p id="rel-summary" class="muted"></p>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Quote reliability per position</caption>
+                    <thead><tr><th>Position</th><th class="num">Last price</th><th>Quote date &amp; time</th><th>State</th></tr></thead>
+                    <tbody id="rel-body"></tbody>
+                </table>
+            </div>
+            <p class="muted note">Intraday Euronext quotes from Yahoo Finance are delayed about 15 minutes and are never real-time. “Delayed” flags a quote older than 30 minutes while the market is open (the feed may be stuck). “Stale” flags a quote older than 4 days. “No price” positions are excluded from values and P&amp;L. Hover a state for the exact measurement time and explanation.</p>
+        </section>
+
+        <section data-views="summary" class="panel">
+            <h2>Allocation by position</h2>
+            <div class="alloc">
+                <svg id="pie" viewBox="0 0 64 64" role="img" aria-label="Portfolio allocation pie chart"></svg>
+                <ul id="legend" class="legend"></ul>
+            </div>
+            <p id="pie-empty" class="muted" hidden>No priced positions yet. Refresh prices to see the allocation.</p>
+        </section>
+
+        <!-- PORTFOLIO -->
+        <section data-views="portfolio" class="panel">
+            <h2>Holdings today</h2>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Portfolio holdings</caption>
+                    <thead>
+                        <tr>
+                            <th>Company</th><th>Ticker</th><th class="num">Shares</th>
+                            <th class="num">Avg. cost</th><th class="num">Last price</th>
+                            <th class="num">Market value</th><th class="num">P&amp;L</th>
+                            <th class="num">Return</th><th>Last quote</th><th>Data</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="holdings"></tbody>
+                </table>
+            </div>
+            <p id="empty" class="muted" hidden>No positions yet. Select “Add position” to enter your first holding.</p>
+            <p class="muted note">Euro-denominated listings only (no US or UK exchanges). Prices come from Yahoo Finance (unofficial): intraday quotes are delayed about 15 minutes, and the exact quote date and time is shown per line (hover the Data badge) and in “Data reliability” on the Summary. Positions are saved in this browser only and do not sync between devices.</p>
+        </section>
+
+        <!-- OPERATIONS (ledger: buys, sells, dividends, fees, deposits, withdrawals) -->
+        <section data-views="operations" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Operations log · buys, sells, dividends, fees, deposits, withdrawals</h2>
+                    <p class="muted">Buys and sells automatically update the matching position (average-cost method, fees included in the cost basis).</p>
+                </div>
+                <div class="actions">
+                    <select id="tx-filter" aria-label="Filter by type">
+                        <option value="all">All types</option>
+                        <option value="buy">Buys</option>
+                        <option value="sell">Sells</option>
+                        <option value="dividend">Dividends</option>
+                        <option value="fee">Fees</option>
+                        <option value="deposit">Deposits</option>
+                        <option value="withdraw">Withdrawals</option>
+                    </select>
+                    <input id="tx-search" class="tx-search" autocomplete="off" placeholder="Filter by ticker…" aria-label="Filter by ticker">
+                    <button id="tx-add" class="btn primary small">Add operation</button>
+                </div>
+            </div>
+            <div id="tx-chips" class="stats"></div>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Operations log</caption>
+                    <thead>
+                        <tr>
+                            <th>Date</th><th>Type</th><th>Security</th><th class="num">Shares</th>
+                            <th class="num">Unit price</th><th class="num">Fee</th><th class="num">Cash effect</th>
+                            <th>Note</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tx-body"></tbody>
+                </table>
+            </div>
+            <p id="tx-empty" class="muted" hidden>No operation yet. Use “Add operation”: buys and sells update your positions, deposits and withdrawals feed the global performance.</p>
+            <p class="muted note">Cash effect: buys debit the cash balance, sells and dividends credit it (dividends net of tax, as entered). Deleting a buy or a sell reverts the position change (unless the position was edited afterwards). Cash balance = deposits − withdrawals + dividends − fees − buys + sells.</p>
+        </section>
+
+        <!-- EVOLUTION -->
+        <section data-views="evolution" class="panel">
+            <h2>Portfolio value over time</h2>
+            <div id="chart-total"></div>
+            <p id="evo-note" class="muted note"></p>
+        </section>
+        <section data-views="evolution" id="charts" class="charts"></section>
+        <section data-views="evolution" class="panel">
+            <div class="topbar compact">
+                <h2>Saved history</h2>
+                <button id="export-button" class="btn small">Export backup (JSON)</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Portfolio history</caption>
+                    <thead><tr><th>Date</th><th class="num">Market value</th><th class="num">Invested</th><th class="num">P&amp;L</th><th class="num">Return</th></tr></thead>
+                    <tbody id="history"></tbody>
+                </table>
+            </div>
+            <p class="muted note">One snapshot is saved each time all prices refresh successfully (one per price date). History is stored in this browser: export a backup regularly.</p>
+        </section>
+
+        <!-- NEWS (one card per holding; the asset name opens its detail page) -->
+        <section data-views="news" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Latest news by holding</h2>
+                    <p class="muted">Select an asset name to see its most important news and the analyst consensus.</p>
+                </div>
+                <button id="news-refresh" class="btn small">Refresh news</button>
+            </div>
+            <p id="news-empty" class="muted" hidden>No positions yet. Add a position to see its news.</p>
+            <p class="muted note">News of the last 2 months come from Yahoo Finance (search and RSS) and Google News (French and English) through server.py, ranked by recency, source and topic. Key dates and broker rating changes come from Yahoo Finance. The 0–100 score summarises broker and bank ratings aggregated by Yahoo Finance. It is not investment advice.</p>
+        </section>
+        <section data-views="news" id="news-grid" class="news-grid" aria-label="News by holding"></section>
+
+        <!-- MARKET -->
+        <section data-views="market" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>French market · PEA-eligible</h2>
+                    <p class="muted">Updated each time you press “Refresh market” (or R), or automatically with Auto. Prices are delayed about 15 minutes.</p>
+                </div>
+                <div class="seg" role="group" aria-label="Market type">
+                    <button class="btn small" data-mk="stock" aria-pressed="true">Stocks</button>
+                    <button class="btn small" data-mk="etf" aria-pressed="false">PEA ETFs</button>
+                </div>
+            </div>
+            <div id="market-stats" class="stats"></div>
+            <p id="market-progress" class="muted note"></p>
+            <div class="table-wrap">
+                <table data-table="market">
+                    <caption class="sr">French market</caption>
+                    <thead>
+                        <tr>
+                            <th data-sort="name">Name</th><th class="num" data-sort="price">Price</th>
+                            <th class="num" data-sort="changePct" title="Change versus the previous session's close">Day</th>
+                            <th class="num" data-sort="sinceRefresh" title="Change versus your previous refresh">Since refresh</th>
+                            <th class="num" data-sort="ret1m">1 month</th><th class="num" data-sort="ret3m">3 months</th>
+                            <th data-sort="rangePos" title="Position between the 52-week low and high">52-week range</th>
+                            <th class="num" data-sort="volume">Volume</th><th>Trend (3 m)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="market-body"></tbody>
+                </table>
+            </div>
+            <p id="market-empty" class="muted" hidden>No data yet. Select “Refresh market”.</p>
+            <p class="muted note">Securities come from universe.json: French companies on Euronext Paris and PEA ETFs I could identify. It is not the complete BoursoBank PEA list, and PEA eligibility is not verified automatically: add or remove lines in universe.json and confirm with your broker. Not real-time quotes.</p>
+        </section>
+
+        <!-- RECOMMENDATIONS (ranking; the name opens the full analysis) -->
+        <section data-views="reco" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>What to buy: PEA-eligible stocks and ETFs by investment horizon</h2>
+                    <p class="muted">Three transparent 0–100 scores per security: short term (a few days to 3 months), medium term (3 months to 1 year) and long term (more than 1 year). Select a name for the full analysis.</p>
+                </div>
+                <div class="actions">
+                    <select id="reco-horizon" aria-label="Investment horizon" title="Rank by investment horizon">
+                        <option value="best">All horizons</option>
+                        <option value="short">Short term (days – 3 months)</option>
+                        <option value="medium">Medium term (3 months – 1 year)</option>
+                        <option value="long">Long term (1 year +)</option>
+                    </select>
+                    <select id="reco-kind" aria-label="Filter by type">
+                        <option value="all">All</option><option value="stock">Stocks</option><option value="etf">ETFs</option>
+                    </select>
+                    <button id="reco-refresh" class="btn small">Refresh ranking</button>
+                </div>
+            </div>
+            <p id="reco-progress" class="muted note"></p>
+            <div id="reco-top" class="reco-top"></div>
+            <div class="table-wrap">
+                <table data-table="reco">
+                    <caption class="sr">Ranking of securities</caption>
+                    <thead>
+                        <tr>
+                            <th class="num">#</th><th data-sort="name">Name</th><th data-sort="kind">Type</th>
+                            <th data-sort="best" title="The investment horizon on which this security scores highest">Best for</th>
+                            <th data-sort="signal" title="Signal for the horizon chosen above (or for its best horizon)">Signal</th>
+                            <th class="num" data-sort="price">Price</th><th class="num" data-sort="targetMean" title="Average of analysts' price targets (about 12 months)">Analyst target</th>
+                            <th class="num" data-sort="upside">Upside</th><th class="num" data-sort="probability" title="Statistical estimate, not a forecast">Probability</th>
+                            <th data-sort="confidence" title="How much reliable data supports the analysis">Confidence</th><th data-sort="risk" title="Based on the last year's price swings">Risk</th>
+                            <th class="num" data-sort="short" title="Short term: a few days to 3 months (trend, momentum, RSI, MACD)">Short</th>
+                            <th class="num" data-sort="medium" title="Medium term: 3 months to 1 year (analyst targets, growth, valuation, trend)">Medium</th>
+                            <th class="num" data-sort="long" title="Long term: more than 1 year (quality, valuation, dividend, stability)">Long</th>
+                            <th>1-year trend</th><th data-sort="consensus">Consensus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reco-body"></tbody>
+                </table>
+            </div>
+            <p id="reco-empty" class="muted" hidden>No data yet. Select “Refresh ranking” (the first load takes about a minute).</p>
+            <p class="muted note">Signals: Buy (score 72+), Accumulate (58–71, buy gradually), Wait (45–57), Avoid (below 45); “Not enough data” when less than half of the factors are available. Short term weighs price trend, momentum, RSI and MACD; medium term weighs analyst targets, growth, valuation and trend; long term weighs quality, valuation, dividend and stability. A security can be a buy on one horizon and not on another. Prices of the last close are used when the market is closed; the current price and the exact time it was measured are shown on each analysis page (Yahoo quotes, delayed ≈15 minutes during market hours). The list comes from universe.json (French companies on Euronext Paris and PEA-labelled ETFs). PEA eligibility is not verified automatically: confirm it with your broker before buying. Confidence = how much reliable data supports the analysis (it is not a chance of gain). Analyst target = average of analysts' price targets (about 12 months), not a guarantee. Model probability = chance of finishing above that target in 12 months in a no-drift random-walk model using the last year's volatility. Not investment advice.</p>
+        </section>
+
+        <section data-views="reco-detail" aria-label="Security analysis">
+            <a href="#reco" class="back-link">← Ranking</a>
+            <div id="reco-detail-body"></div>
+        </section>
+
+        <section data-views="news-detail" aria-label="Asset news">
+            <a href="#news" class="back-link">← All news</a>
+            <div id="news-detail-body"></div>
+        </section>
+    </main>
+</div>
+
+<dialog id="dialog">
+    <form id="form" novalidate>
+        <h2 id="dialog-title">Add position</h2>
+        <label>Ticker <input id="f-ticker" autocomplete="off" placeholder="ELIS or CSX5" required></label>
+        <label>Listed on
+            <select id="f-exchange">
+                <option value=".PA">Euronext Paris</option>
+                <option value=".AS">Euronext Amsterdam</option>
+                <option value=".BR">Euronext Brussels</option>
+                <option value=".LS">Euronext Lisbon</option>
+                <option value=".IR">Euronext Dublin</option>
+                <option value=".MI">Borsa Italiana (Milan)</option>
+                <option value=".DE">Xetra (Frankfurt)</option>
+                <option value=".MC">Bolsa de Madrid</option>
+                <option value=".VI">Wiener Börse (Vienna)</option>
+                <option value=".HE">Nasdaq Helsinki</option>
+            </select>
+        </label>
+        <p id="f-symbol" class="muted note symbol-preview" aria-live="polite"></p>
+        <label>Company name <input id="f-name" autocomplete="off" placeholder="Elis"></label>
+        <label>Shares <input id="f-shares" inputmode="decimal" placeholder="5" required></label>
+        <label>Average purchase price (EUR) <input id="f-cost" inputmode="decimal" placeholder="22,52" required></label>
+        <p id="f-error" class="form-error" role="alert"></p>
+        <div class="actions">
+            <button type="button" id="cancel-button" class="btn">Cancel</button>
+            <button type="submit" class="btn primary">Save position</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="tx-dialog">
+    <form id="tx-form" novalidate>
+        <h2>Add operation</h2>
+        <label>Type
+            <select id="t-type">
+                <option value="buy">Buy (purchase of shares)</option>
+                <option value="sell">Sell</option>
+                <option value="dividend">Dividend (net received)</option>
+                <option value="fee">Fee (broker, bank, transaction tax)</option>
+                <option value="deposit">Deposit (cash in)</option>
+                <option value="withdraw">Withdrawal (cash out)</option>
+            </select>
+        </label>
+        <div id="t-asset-fields">
+            <label>Ticker <input id="t-ticker" list="t-tickers" autocomplete="off" placeholder="BNP"></label>
+            <datalist id="t-tickers"></datalist>
+            <label>Name (optional) <input id="t-name" autocomplete="off" placeholder="BNP Paribas"></label>
+        </div>
+        <label>Date <input id="t-day" type="date" required></label>
+        <div id="t-trade-fields">
+            <label>Shares <input id="t-shares" inputmode="decimal" placeholder="10"></label>
+            <label>Unit price (EUR) <input id="t-price" inputmode="decimal" placeholder="70,25"></label>
+        </div>
+        <div id="t-fee-field">
+            <label>Fee (EUR, added to the total) <input id="t-fee" inputmode="decimal" placeholder="1,50"></label>
+        </div>
+        <div id="t-amount-field">
+            <label>Amount (EUR) <input id="t-amount" inputmode="decimal" placeholder="100,00"></label>
+        </div>
+        <label>Note (optional) <input id="t-note" autocomplete="off" placeholder="e.g. quarterly dividend"></label>
+        <p id="t-preview" class="muted note" aria-live="polite"></p>
+        <p id="t-error" class="form-error" role="alert"></p>
+        <div class="actions">
+            <button type="button" id="t-cancel" class="btn">Cancel</button>
+            <button type="submit" class="btn primary">Save operation</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="app.js?v=9"></script>
+</body>
+</html>

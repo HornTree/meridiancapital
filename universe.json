@@ -1,0 +1,467 @@
+[
+ {
+  "symbol": "AI.PA",
+  "name": "Air Liquide",
+  "kind": "stock"
+ },
+ {
+  "symbol": "AIR.PA",
+  "name": "Airbus",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ALO.PA",
+  "name": "Alstom",
+  "kind": "stock"
+ },
+ {
+  "symbol": "CS.PA",
+  "name": "AXA",
+  "kind": "stock"
+ },
+ {
+  "symbol": "BNP.PA",
+  "name": "BNP Paribas",
+  "kind": "stock"
+ },
+ {
+  "symbol": "EN.PA",
+  "name": "Bouygues",
+  "kind": "stock"
+ },
+ {
+  "symbol": "CAP.PA",
+  "name": "Capgemini",
+  "kind": "stock"
+ },
+ {
+  "symbol": "CA.PA",
+  "name": "Carrefour",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ACA.PA",
+  "name": "Crédit Agricole",
+  "kind": "stock"
+ },
+ {
+  "symbol": "BN.PA",
+  "name": "Danone",
+  "kind": "stock"
+ },
+ {
+  "symbol": "DSY.PA",
+  "name": "Dassault Systèmes",
+  "kind": "stock"
+ },
+ {
+  "symbol": "EDEN.PA",
+  "name": "Edenred",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ENGI.PA",
+  "name": "Engie",
+  "kind": "stock"
+ },
+ {
+  "symbol": "EL.PA",
+  "name": "EssilorLuxottica",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ERF.PA",
+  "name": "Eurofins Scientific",
+  "kind": "stock"
+ },
+ {
+  "symbol": "RMS.PA",
+  "name": "Hermès",
+  "kind": "stock"
+ },
+ {
+  "symbol": "KER.PA",
+  "name": "Kering",
+  "kind": "stock"
+ },
+ {
+  "symbol": "OR.PA",
+  "name": "L'Oréal",
+  "kind": "stock"
+ },
+ {
+  "symbol": "LR.PA",
+  "name": "Legrand",
+  "kind": "stock"
+ },
+ {
+  "symbol": "MC.PA",
+  "name": "LVMH",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ML.PA",
+  "name": "Michelin",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ORA.PA",
+  "name": "Orange",
+  "kind": "stock"
+ },
+ {
+  "symbol": "RI.PA",
+  "name": "Pernod Ricard",
+  "kind": "stock"
+ },
+ {
+  "symbol": "PUB.PA",
+  "name": "Publicis",
+  "kind": "stock"
+ },
+ {
+  "symbol": "RNO.PA",
+  "name": "Renault",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SAF.PA",
+  "name": "Safran",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SGO.PA",
+  "name": "Saint-Gobain",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SAN.PA",
+  "name": "Sanofi",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SU.PA",
+  "name": "Schneider Electric",
+  "kind": "stock"
+ },
+ {
+  "symbol": "GLE.PA",
+  "name": "Société Générale",
+  "kind": "stock"
+ },
+ {
+  "symbol": "TEP.PA",
+  "name": "Teleperformance",
+  "kind": "stock"
+ },
+ {
+  "symbol": "HO.PA",
+  "name": "Thales",
+  "kind": "stock"
+ },
+ {
+  "symbol": "TTE.PA",
+  "name": "TotalEnergies",
+  "kind": "stock"
+ },
+ {
+  "symbol": "VIE.PA",
+  "name": "Veolia",
+  "kind": "stock"
+ },
+ {
+  "symbol": "DG.PA",
+  "name": "Vinci",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ELIS.PA",
+  "name": "Elis",
+  "kind": "stock"
+ },
+ {
+  "symbol": "AM.PA",
+  "name": "Dassault Aviation",
+  "kind": "stock"
+ },
+ {
+  "symbol": "BVI.PA",
+  "name": "Bureau Veritas",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SW.PA",
+  "name": "Sodexo",
+  "kind": "stock"
+ },
+ {
+  "symbol": "FGR.PA",
+  "name": "Eiffage",
+  "kind": "stock"
+ },
+ {
+  "symbol": "CW8.PA",
+  "name": "Amundi MSCI World",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PE500.PA",
+  "name": "Amundi PEA S&P 500",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PANX.PA",
+  "name": "Amundi PEA Nasdaq-100",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PAEEM.PA",
+  "name": "Amundi PEA MSCI Emerging Markets",
+  "kind": "etf"
+ },
+ {
+  "symbol": "CAC.PA",
+  "name": "Amundi CAC 40",
+  "kind": "etf"
+ },
+ {
+  "symbol": "ESE.PA",
+  "name": "BNP Paribas Easy S&P 500",
+  "kind": "etf"
+ },
+ {
+  "symbol": "AC.PA",
+  "name": "Accor",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ADP.PA",
+  "name": "Aéroports de Paris",
+  "kind": "stock"
+ },
+ {
+  "symbol": "AMUN.PA",
+  "name": "Amundi",
+  "kind": "stock"
+ },
+ {
+  "symbol": "AKE.PA",
+  "name": "Arkema",
+  "kind": "stock"
+ },
+ {
+  "symbol": "BIM.PA",
+  "name": "bioMérieux",
+  "kind": "stock"
+ },
+ {
+  "symbol": "COV.PA",
+  "name": "Covivio",
+  "kind": "stock"
+ },
+ {
+  "symbol": "RF.PA",
+  "name": "Eurazeo",
+  "kind": "stock"
+ },
+ {
+  "symbol": "GFC.PA",
+  "name": "Gecina",
+  "kind": "stock"
+ },
+ {
+  "symbol": "GET.PA",
+  "name": "Getlink",
+  "kind": "stock"
+ },
+ {
+  "symbol": "IPN.PA",
+  "name": "Ipsen",
+  "kind": "stock"
+ },
+ {
+  "symbol": "DEC.PA",
+  "name": "JCDecaux",
+  "kind": "stock"
+ },
+ {
+  "symbol": "LI.PA",
+  "name": "Klépierre",
+  "kind": "stock"
+ },
+ {
+  "symbol": "FDJ.PA",
+  "name": "FDJ United",
+  "kind": "stock"
+ },
+ {
+  "symbol": "NEX.PA",
+  "name": "Nexans",
+  "kind": "stock"
+ },
+ {
+  "symbol": "RXL.PA",
+  "name": "Rexel",
+  "kind": "stock"
+ },
+ {
+  "symbol": "RUI.PA",
+  "name": "Rubis",
+  "kind": "stock"
+ },
+ {
+  "symbol": "DIM.PA",
+  "name": "Sartorius Stedim Biotech",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SK.PA",
+  "name": "SEB",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SCR.PA",
+  "name": "SCOR",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SPIE.PA",
+  "name": "SPIE",
+  "kind": "stock"
+ },
+ {
+  "symbol": "TE.PA",
+  "name": "Technip Energies",
+  "kind": "stock"
+ },
+ {
+  "symbol": "FR.PA",
+  "name": "Valeo",
+  "kind": "stock"
+ },
+ {
+  "symbol": "VK.PA",
+  "name": "Vallourec",
+  "kind": "stock"
+ },
+ {
+  "symbol": "MF.PA",
+  "name": "Wendel",
+  "kind": "stock"
+ },
+ {
+  "symbol": "UBI.PA",
+  "name": "Ubisoft",
+  "kind": "stock"
+ },
+ {
+  "symbol": "RCO.PA",
+  "name": "Rémy Cointreau",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SOP.PA",
+  "name": "Sopra Steria",
+  "kind": "stock"
+ },
+ {
+  "symbol": "SOI.PA",
+  "name": "Soitec",
+  "kind": "stock"
+ },
+ {
+  "symbol": "FRVIA.PA",
+  "name": "Forvia",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ENX.PA",
+  "name": "Euronext",
+  "kind": "stock"
+ },
+ {
+  "symbol": "TRI.PA",
+  "name": "Trigano",
+  "kind": "stock"
+ },
+ {
+  "symbol": "EMEIS.PA",
+  "name": "Emeis",
+  "kind": "stock"
+ },
+ {
+  "symbol": "STMPA.PA",
+  "name": "STMicroelectronics",
+  "kind": "stock"
+ },
+ {
+  "symbol": "STLAP.PA",
+  "name": "Stellantis",
+  "kind": "stock"
+ },
+ {
+  "symbol": "MT.AS",
+  "name": "ArcelorMittal",
+  "kind": "stock"
+ },
+ {
+  "symbol": "URW.AS",
+  "name": "Unibail-Rodamco-Westfield",
+  "kind": "stock"
+ },
+ {
+  "symbol": "ATO.PA",
+  "name": "Atos",
+  "kind": "stock"
+ },
+ {
+  "symbol": "DCAM.PA",
+  "name": "Amundi MSCI World (D)",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PSP5.PA",
+  "name": "Lyxor PEA S&P 500",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PUST.PA",
+  "name": "Lyxor PEA Nasdaq-100",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PAASI.PA",
+  "name": "Amundi PEA Asia Emerging",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PTPXE.PA",
+  "name": "Amundi PEA Japan Topix",
+  "kind": "etf"
+ },
+ {
+  "symbol": "PCEU.PA",
+  "name": "Amundi PEA MSCI Europe",
+  "kind": "etf"
+ },
+ {
+  "symbol": "ETZ.PA",
+  "name": "BNP Paribas Easy STOXX Europe 600",
+  "kind": "etf"
+ },
+ {
+  "symbol": "WPEA.PA",
+  "name": "iShares MSCI World Swap PEA",
+  "kind": "etf"
+ },
+ {
+  "symbol": "CSX5.AS",
+  "name": "iShares Core EURO STOXX 50",
+  "kind": "etf"
+ },
+ {
+  "symbol": "MSE.PA",
+  "name": "Amundi Euro Stoxx 50",
+  "kind": "etf"
+ }
+]
