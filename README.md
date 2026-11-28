@@ -1,1 +1,1 @@
-# meridiancapital
+# meridiananalytics
