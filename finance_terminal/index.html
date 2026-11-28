@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meridian Analytics</title>
+    <link rel="icon" type="image/png" href="meridian-logo.png">
+    <link rel="stylesheet" href="style.css?v=17">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <img src="meridian-logo.png" alt="Meridian Analytics logo" class="brand-logo">
+            <div class="brand-text">Meridian<span> Analytics</span></div>
+        </div>
+        <nav id="nav" aria-label="Main navigation">
+            <button class="nav-item" data-view="summary">Summary</button>
+            <div class="nav-group" data-group="mydata">
+                <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-sub-mydata"><span>My Data</span><i aria-hidden="true"></i></button>
+                <div class="nav-sub" id="nav-sub-mydata" hidden>
+                    <button class="nav-item" data-view="portfolio">Portfolio</button>
+                    <button class="nav-item" data-view="evolution">Evolution</button>
+                    <button class="nav-item" data-view="score">Portfolio score</button>
+                </div>
+            </div>
+            <div class="nav-group" data-group="investment">
+                <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-sub-investment"><span>Investment</span><i aria-hidden="true"></i></button>
+                <div class="nav-sub" id="nav-sub-investment" hidden>
+                    <button class="nav-item" data-view="operations">Operations</button>
+                    <button class="nav-item" data-view="market">Market Data</button>
+                    <button class="nav-item" data-view="strategy">Strategy</button>
+                    <button class="nav-item" data-view="rebalance">Rebalance</button>
+                    <button class="nav-item" data-view="backtest">Backtest</button>
+                    <button class="nav-item" data-view="news">News</button>
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <p class="muted">Meridian Analytics · Personal financial terminal · Euro Exchanges (PEA BoursoBank)</p>
+                <h1 id="view-title">Summary</h1>
+            </div>
+            <div class="topbar-right">
+                <span id="market-chip" class="chip-status" title="Euronext Paris: Monday to Friday, 09:00–17:30 Paris time. Public holidays are not taken into account."></span>
+                <span id="last-update" class="muted small">Not updated yet</span>
+                <select id="auto-refresh" aria-label="Automatic refresh" title="Automatic refresh of portfolio prices and the Market Data page">
+                    <option value="0">Auto: off</option><option value="1">Auto: 1 min</option>
+                    <option value="5">Auto: 5 min</option><option value="15">Auto: 15 min</option>
+                </select>
+                <select id="profile-select" aria-label="Profile" title="Switch between your main data and a separate demo profile">
+                    <option value="main">Profile: Main</option><option value="demo">Profile: Demo</option>
+                </select>
+                <button id="backup-button" class="btn" title="Export or restore all your personal data">Backup</button>
+                <button id="add-button" class="btn primary">Add position</button>
+                <button id="refresh-button" class="btn" title="Shortcut: R">Refresh prices</button>
+            </div>
+        </header>
+
+        <div id="demo-banner" class="demo-banner" hidden>
+            <span><strong>Demo profile.</strong> These data are separate from your main profile; nothing you do here changes it. Backup and Restore apply to this profile only.</span>
+            <span class="demo-actions"><button type="button" id="demo-reset" class="btn">Reset demo</button><button type="button" id="demo-back" class="btn">Back to main</button></span>
+        </div>
+
+        <div id="status" class="status" role="status" hidden>
+            <strong id="status-msg"></strong>
+            <small id="status-detail"></small>
+        </div>
+
+        <!-- SUMMARY -->
+        <p data-views="summary" class="kpi-group-title">Securities (unrealized, prices only)</p>
+        <section data-views="summary" class="kpis" aria-label="Securities summary">
+            <div class="panel"><p class="muted">Market value</p><p class="kpi num" id="kpi-value">—</p></div>
+            <div class="panel"><p class="muted">Invested capital</p><p class="kpi num" id="kpi-cost">—</p></div>
+            <div class="panel"><p class="muted">Unrealized P&amp;L</p><p class="kpi num" id="kpi-pnl">—</p></div>
+            <div class="panel"><p class="muted">Unrealized return</p><p class="kpi num" id="kpi-ret">—</p></div>
+            <div class="panel"><p class="muted" id="kpi-change-label">Change since last update</p><p class="kpi num" id="kpi-change">—</p></div>
+        </section>
+        <p data-views="summary" id="kpi-note" class="muted note"></p>
+
+        <p data-views="summary" class="kpi-group-title">Global portfolio · global performance (operations, dividends, fees and cash included)</p>
+        <section data-views="summary" class="kpis" aria-label="Global portfolio summary">
+            <div class="panel"><p class="muted">Realized P&amp;L</p><p class="kpi num" id="kpi-realized">—</p><p class="kpi-sub muted">from sell operations</p></div>
+            <div class="panel"><p class="muted">Dividends received</p><p class="kpi num" id="kpi-dividends">—</p><p class="kpi-sub muted">net amounts, as entered</p></div>
+            <div class="panel"><p class="muted">Fees paid</p><p class="kpi num" id="kpi-fees">—</p><p class="kpi-sub muted">standalone + trade fees</p></div>
+            <div class="panel"><p class="muted">Cash balance</p><p class="kpi num" id="kpi-cash">—</p><p class="kpi-sub muted">deposits − withdrawals ± operations</p></div>
+            <div class="panel"><p class="muted">Global gain</p><p class="kpi num" id="kpi-global">—</p><p class="kpi-sub muted">market value + cash − net deposits</p></div>
+            <div class="panel"><p class="muted">Global performance</p><p class="kpi num" id="kpi-global-ret">—</p><p class="kpi-sub muted" id="kpi-global-base">of net deposits</p></div>
+        </section>
+        <p data-views="summary" id="global-note" class="muted note"></p>
+
+        <section data-views="summary" class="panel" id="target-panel">
+            <div class="topbar compact"><h2>Long-term target</h2><a href="#rebalance" class="btn small">Rebalance</a></div>
+            <div id="target-summary"><p class="muted">No target allocation yet. Build one on the <a href="#strategy">Strategy</a> page.</p></div>
+        </section>
+
+        <section data-views="summary" class="panel" id="reliability-panel">
+            <div class="topbar compact">
+                <h2>Data reliability</h2>
+                <span id="rel-refresh" class="muted small"></span>
+            </div>
+            <p id="rel-summary" class="muted"></p>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Quote reliability per position</caption>
+                    <thead><tr><th>Position</th><th class="num">Last price</th><th>Quote date &amp; time</th><th>State</th></tr></thead>
+                    <tbody id="rel-body"></tbody>
+                </table>
+            </div>
+            <p class="muted note">Intraday Euronext quotes from Yahoo Finance are delayed about 15 minutes and are never real-time. “Delayed” flags a quote older than 30 minutes while the market is open (the feed may be stuck). “Stale” flags a quote older than 4 days. “No price” positions are excluded from values and P&amp;L. Hover a state for the exact measurement time and explanation.</p>
+        </section>
+
+        <section data-views="summary" class="panel">
+            <h2>Allocation by position</h2>
+            <div class="alloc">
+                <svg id="pie" viewBox="0 0 64 64" role="img" aria-label="Portfolio allocation pie chart"></svg>
+                <ul id="legend" class="legend"></ul>
+            </div>
+            <p id="pie-empty" class="muted" hidden>No priced positions yet. Refresh prices to see the allocation.</p>
+        </section>
+
+        <!-- PORTFOLIO -->
+        <section data-views="portfolio" class="panel">
+            <h2>Holdings today</h2>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Portfolio holdings</caption>
+                    <thead>
+                        <tr>
+                            <th>Company</th><th>Ticker</th><th class="num">Shares</th>
+                            <th class="num">Avg. cost</th><th class="num">Last price</th>
+                            <th class="num">Market value</th><th class="num">P&amp;L</th>
+                            <th class="num">Return</th><th>Last quote</th><th>Data</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="holdings"></tbody>
+                </table>
+            </div>
+            <p id="empty" class="muted" hidden>No positions yet. Select “Add position” to enter your first holding.</p>
+            <p class="muted note">Euro-denominated listings only (no US or UK exchanges). Prices come from Yahoo Finance (unofficial): intraday quotes are delayed about 15 minutes, and the exact quote date and time is shown per line (hover the Data badge) and in “Data reliability” on the Summary. Positions are saved in this browser only and do not sync between devices.</p>
+        </section>
+
+        <!-- OPERATIONS (ledger: buys, sells, dividends, fees, deposits, withdrawals) -->
+        <section data-views="operations" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Operations log · buys, sells, dividends, fees, deposits, withdrawals</h2>
+                    <p class="muted">Buys and sells automatically update the matching position (average-cost method, fees included in the cost basis).</p>
+                </div>
+                <div class="actions">
+                    <select id="tx-filter" aria-label="Filter by type">
+                        <option value="all">All types</option>
+                        <option value="buy">Buys</option>
+                        <option value="sell">Sells</option>
+                        <option value="dividend">Dividends</option>
+                        <option value="fee">Fees</option>
+                        <option value="deposit">Deposits</option>
+                        <option value="withdraw">Withdrawals</option>
+                    </select>
+                    <input id="tx-search" class="tx-search" autocomplete="off" placeholder="Filter by ticker…" aria-label="Filter by ticker">
+                    <button id="tx-add" class="btn primary small">Add operation</button>
+                </div>
+            </div>
+            <div id="tx-chips" class="stats"></div>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Operations log</caption>
+                    <thead>
+                        <tr>
+                            <th>Date</th><th>Type</th><th>Security</th><th class="num">Shares</th>
+                            <th class="num">Unit price</th><th class="num">Fee</th><th class="num">Cash effect</th>
+                            <th>Note</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tx-body"></tbody>
+                </table>
+            </div>
+            <p id="tx-empty" class="muted" hidden>No operation yet. Use “Add operation”: buys and sells update your positions, deposits and withdrawals feed the global performance.</p>
+            <p class="muted note">Cash effect: buys debit the cash balance, sells and dividends credit it (dividends net of tax, as entered). Deleting a buy or a sell reverts the position change (unless the position was edited afterwards). Cash balance = deposits − withdrawals + dividends − fees − buys + sells.</p>
+        </section>
+
+        <!-- EVOLUTION -->
+        <section data-views="evolution" class="panel">
+            <h2>Portfolio value over time</h2>
+            <div id="chart-total"></div>
+            <p id="evo-note" class="muted note"></p>
+        </section>
+        <section data-views="evolution" id="charts" class="charts"></section>
+        <section data-views="evolution" class="panel">
+            <div class="topbar compact">
+                <h2>Saved history</h2>
+                <button id="export-button" class="btn small" title="Download all your data as a JSON backup">Export backup (JSON)</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <caption class="sr">Portfolio history</caption>
+                    <thead><tr><th>Date</th><th class="num">Market value</th><th class="num">Invested</th><th class="num">P&amp;L</th><th class="num">Return</th></tr></thead>
+                    <tbody id="history"></tbody>
+                </table>
+            </div>
+            <p class="muted note">One snapshot is saved each time all prices refresh successfully (one per price date). History is stored in this browser: use “Backup” (top bar) to export a full backup regularly and to restore it on another computer.</p>
+        </section>
+
+        <!-- NEWS: information only (the long-term strategy does not trade on headlines) -->
+        <section data-views="news" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>News</h2>
+                    <p class="muted">Latest headlines on your holdings and on the market, for information. A long-term, long-only strategy does not buy or sell on headlines: decisions come from your target allocation and its rebalancing rules.</p>
+                </div>
+                <div class="news-controls">
+                    <button id="news-refresh" class="btn small">Refresh news</button>
+                </div>
+            </div>
+            <p id="news-empty" class="muted" hidden>No positions yet. Add a position to see its news.</p>
+            <p class="muted note">News of the last 2 months come from Yahoo Finance (search and RSS) and Google News (French and English) through server.py. Key dates and broker rating changes come from Yahoo Finance.</p>
+        </section>
+        <section data-views="news" class="panel" id="news-feed-panel">
+            <div class="topbar compact"><h2>Latest headlines on your holdings</h2><span id="news-feed-count" class="muted small"></span></div>
+            <div class="news-filters">
+                <select id="nf-holding" aria-label="Holding"><option value="">All holdings</option></select>
+                <select id="nf-period" aria-label="Period"><option value="1">Last 24 hours</option><option value="3">Last 3 days</option><option value="7" selected>Last 7 days</option><option value="60">Last 2 months</option></select>
+                <select id="nf-topic" aria-label="Topic"><option value="">All topics</option><option>Risk</option><option>Analysts</option><option>Results</option><option>Dividend</option><option>Deals</option><option>Outlook</option><option>General</option></select>
+                <select id="nf-tone" aria-label="Tone"><option value="">Any tone</option><option value="positive">Positive</option><option value="negative">Negative</option><option value="neutral">Neutral</option></select>
+            </div>
+            <ul id="news-feed" class="news-list feed"></ul>
+        </section>
+        <section data-views="news" class="panel">
+            <div class="topbar compact"><div><h2>Market headlines</h2><p class="muted">Paris exchange, CAC 40 and euro-zone markets, newest first.</p></div><span id="news-market-at" class="muted small"></span></div>
+            <ul id="news-market" class="news-list feed"></ul>
+        </section>
+        <h2 data-views="news" class="section-title">News by holding</h2>
+        <section data-views="news" id="news-grid" class="news-grid" aria-label="News by holding"></section>
+
+        <!-- MARKET DATA -->
+        <section data-views="market" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Market Data · French market, PEA-eligible</h2>
+                    <p class="muted">Updated each time you press “Refresh market” (or R), or automatically with Auto. Prices are delayed about 15 minutes.</p>
+                </div>
+                <div class="seg" role="group" aria-label="Market type">
+                    <button class="btn small" data-mk="stock" aria-pressed="true">Stocks</button>
+                    <button class="btn small" data-mk="etf" aria-pressed="false">PEA ETFs</button>
+                </div>
+            </div>
+            <div id="market-stats" class="stats"></div>
+            <p id="market-progress" class="muted note"></p>
+            <div class="table-wrap">
+                <table data-table="market">
+                    <caption class="sr">Market data</caption>
+                    <thead>
+                        <tr>
+                            <th data-sort="name">Name</th><th class="num" data-sort="price">Price</th>
+                            <th class="num" data-sort="changePct" title="Change versus the previous session's close">Day</th>
+                            <th class="num" data-sort="sinceRefresh" title="Change versus your previous refresh">Since refresh</th>
+                            <th class="num" data-sort="ret1m">1 month</th><th class="num" data-sort="ret3m">3 months</th>
+                            <th data-sort="rangePos" title="Position between the 52-week low and high">52-week range</th>
+                            <th class="num" data-sort="volume">Volume</th><th>Trend (3 m)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="market-body"></tbody>
+                </table>
+            </div>
+            <p id="market-empty" class="muted" hidden>No data yet. Select “Refresh market”.</p>
+            <p class="muted note">Securities come from universe.json: French companies on Euronext Paris and PEA ETFs I could identify. It is not the complete BoursoBank PEA list, and PEA eligibility is not verified automatically: add or remove lines in universe.json and confirm with your broker. Not real-time quotes.</p>
+        </section>
+
+        <!-- SCORES (ranking; the name opens the full analysis) -->
+        <section data-views="reco" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Scores: PEA-eligible stocks and ETFs by investment horizon</h2>
+                    <p class="muted">Three transparent 0–100 scores per security: short term (a few days to 3 months), medium term (3 months to 1 year) and long term (more than 1 year). Select a name for the full analysis.</p>
+                </div>
+                <div class="actions">
+                    <select id="reco-horizon" aria-label="Investment horizon" title="Rank by investment horizon">
+                        <option value="best">All horizons</option>
+                        <option value="short">Short term (days – 3 months)</option>
+                        <option value="medium">Medium term (3 months – 1 year)</option>
+                        <option value="long">Long term (1 year +)</option>
+                    </select>
+                    <select id="reco-kind" aria-label="Filter by type">
+                        <option value="all">All</option><option value="stock">Stocks</option><option value="etf">ETFs</option>
+                    </select>
+                    <button id="reco-refresh" class="btn small">Refresh ranking</button>
+                </div>
+            </div>
+            <p id="reco-progress" class="muted note"></p>
+            <div id="reco-top" class="reco-top"></div>
+            <div class="table-wrap">
+                <table data-table="reco">
+                    <caption class="sr">Ranking of securities</caption>
+                    <thead>
+                        <tr>
+                            <th class="num">#</th><th data-sort="name">Name</th><th data-sort="kind">Type</th>
+                            <th data-sort="best" title="The investment horizon on which this security scores highest">Best for</th>
+                            <th data-sort="signal" title="Signal for the horizon chosen above (or for its best horizon)">Signal</th>
+                            <th class="num" data-sort="price">Price</th><th class="num" data-sort="targetMean" title="Average of analysts' price targets (about 12 months)">Analyst target</th>
+                            <th class="num" data-sort="upside">Upside</th><th class="num" data-sort="probability" title="Statistical estimate, not a forecast">Probability</th>
+                            <th data-sort="confidence" title="How much reliable data supports the analysis">Confidence</th><th data-sort="risk" title="Based on the last year's price swings">Risk</th>
+                            <th class="num" data-sort="short" title="Short term: a few days to 3 months (trend, momentum, RSI, MACD)">Short</th>
+                            <th class="num" data-sort="medium" title="Medium term: 3 months to 1 year (analyst targets, growth, valuation, trend)">Medium</th>
+                            <th class="num" data-sort="long" title="Long term: more than 1 year (quality, valuation, dividend, stability)">Long</th>
+                            <th>1-year trend</th><th data-sort="consensus">Consensus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reco-body"></tbody>
+                </table>
+            </div>
+            <p id="reco-empty" class="muted" hidden>No data yet. Select “Refresh ranking” (the first load takes about a minute).</p>
+            <p class="muted note">Signals: Buy (score 72+), Accumulate (58–71, buy gradually), Wait (45–57), Avoid (below 45); “Not enough data” when less than half of the factors are available. Short term weighs price trend, momentum, RSI and MACD; medium term weighs analyst targets, growth, valuation and trend; long term weighs quality, valuation, dividend and stability. A security can be a buy on one horizon and not on another. Prices of the last close are used when the market is closed; the current price and the exact time it was measured are shown on each analysis page (Yahoo quotes, delayed ≈15 minutes during market hours). The list comes from universe.json (French companies on Euronext Paris and PEA-labelled ETFs). PEA eligibility is not verified automatically: confirm it with your broker before buying. Confidence = how much reliable data supports the analysis (it is not a chance of gain). Analyst target = average of analysts' price targets (about 12 months), not a guarantee. Model probability = chance of finishing above that target in 12 months in a no-drift random-walk model using the last year's volatility. Not investment advice.</p>
+        </section>
+
+        <section data-views="reco-detail" aria-label="Security analysis">
+            <a href="#reco" class="back-link">← Scores</a>
+            <div id="reco-detail-body"></div>
+        </section>
+
+        <section data-views="news-detail" aria-label="Asset news">
+            <a href="#news" class="back-link">← All news</a>
+            <div id="news-detail-body"></div>
+        </section>
+
+        <!-- CAPITAL ALLOCATION STRATEGY (Investment tool) -->
+        <section data-views="allocation" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Capital Allocation Strategy</h2>
+                    <p class="muted">Tell Meridian how much you want to invest, for how long and what you prefer. It builds a proposal from your portfolio and the scores of the securities listed in universe.json, then shows three scenarios (positive, neutral, pessimistic) with their chances. Nothing is bought or sold automatically.</p>
+                </div>
+            </div>
+            <form id="alloc-form" novalidate>
+                <div class="alloc-form">
+                    <label>Additional capital to invest (EUR)
+                        <input id="alloc-capital" inputmode="decimal" autocomplete="off" placeholder="5000" required>
+                    </label>
+                    <label>Investment horizon
+                        <select id="alloc-horizon">
+                            <option value="short">Short term: less than 1 year</option>
+                            <option value="medium" selected>Medium term: 1 to 5 years</option>
+                            <option value="long">Long term: more than 5 years</option>
+                        </select>
+                    </label>
+                    <label>Exact holding period in years (optional)
+                        <input id="alloc-years" inputmode="decimal" autocomplete="off" placeholder="e.g. 3">
+                        <small id="alloc-years-hint" class="muted"></small>
+                    </label>
+                </div>
+                <details id="alloc-q" class="q-details" open>
+                    <summary>Your preferences: a few short questions that shape the plan</summary>
+                    <p class="muted note">Every answer has a default, so you can skip any question. Each answer changes the calculation, and the result page lists exactly what it changed.</p>
+                    <div id="alloc-questions"></div>
+                </details>
+                <div class="alloc-actions">
+                    <button type="submit" id="alloc-run" class="btn primary">Build allocation plan</button>
+                    <button type="button" id="alloc-reset" class="btn">Reset my answers</button>
+                </div>
+            </form>
+            <p id="alloc-error" class="form-error" role="alert"></p>
+            <p id="alloc-status" class="muted note" role="status"></p>
+        </section>
+        <div data-views="allocation" id="alloc-result"></div>
+
+        <!-- BACKTEST (Investment tool) -->
+        <!-- PRICE HISTORY: shared by Strategy, Rebalance and Backtest -->
+        <section data-views="score strategy rebalance backtest" class="panel" id="history-panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Price history</h2>
+                    <p class="muted">Ten years of daily prices (dividends included) of the 71 ETFs and the satellite stocks of universe.json. The risks of every allocation are measured on them. The first download takes a few minutes; it is then kept on disk (backtest_history.json) and reused.</p>
+                </div>
+            </div>
+            <div class="alloc-actions">
+                <button type="button" id="bt-load" class="btn primary">Load price history</button>
+                <label class="inline-check"><input type="checkbox" id="bt-force"> Force a fresh download from Yahoo</label>
+            </div>
+            <div class="bt-progress" id="bt-progress" hidden><span><b id="bt-progress-bar"></b></span><em id="bt-progress-text"></em></div>
+            <p id="bt-load-status" class="muted note" role="status"></p>
+        </section>
+
+        <!-- PORTFOLIO SCORE: grade out of 100 and scenarios -->
+        <section data-views="score" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Portfolio score</h2>
+                    <p class="muted">Grades your current portfolio out of 100 against the principles of long-term, long-only investing (diversification, risk for the return, costs, discipline), then projects it under several scenarios. A checklist of good practice, not a prediction.</p>
+                </div>
+            </div>
+            <form id="sc-form" novalidate>
+                <div class="alloc-form">
+                    <label>Horizon
+                        <select id="sc-years"><option value="1">1 year</option><option value="3">3 years</option><option value="5" selected>5 years</option><option value="10">10 years</option></select>
+                    </label>
+                    <label>Money added every month (EUR)
+                        <input id="sc-monthly" inputmode="decimal" value="0">
+                    </label>
+                    <label>Starting amount (EUR)
+                        <input id="sc-capital" inputmode="decimal" value="">
+                        <small class="muted">Empty: the current value of your portfolio.</small>
+                    </label>
+                </div>
+                <div class="alloc-actions">
+                    <button type="submit" id="sc-run" class="btn primary" disabled>Grade my portfolio</button>
+                </div>
+            </form>
+            <p id="sc-error" class="form-error" role="alert"></p>
+        </section>
+        <div data-views="score" id="sc-result"></div>
+
+        <!-- STRATEGY: long-term strategic allocation -->
+        <section data-views="strategy" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Long-term strategy</h2>
+                    <p class="muted">Builds a long-only allocation from the 0 % ETFs, the way large asset managers build their model portfolios. The goal is not to beat the market but to get the most growth for the volatility you accept.</p>
+                </div>
+            </div>
+            <form id="st-form" novalidate>
+                <div class="alloc-form">
+                    <label>Method
+                        <select id="st-method">
+                            <option value="market" selected>Global market (cap-weighted)</option>
+                            <option value="minvar">Minimum volatility</option>
+                            <option value="riskparity">Regional risk parity</option>
+                            <option value="maxsharpe">Best return per unit of risk (max Sharpe)</option>
+                            <option value="targetvol">Target volatility (efficient frontier)</option>
+                        </select>
+                    </label>
+                    <label data-st="targetvol">Target volatility (% per year)
+                        <input id="st-target" inputmode="decimal" value="12">
+                        <small class="muted">World equities: about 14 to 16 %.</small>
+                    </label>
+                    <label data-st="market">Extra weight on Europe (home bias, %)
+                        <input id="st-homebias" inputmode="decimal" value="0">
+                    </label>
+                    <label data-st="minvar maxsharpe targetvol">Maximum number of lines
+                        <select id="st-lines"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>8</option><option>10</option></select>
+                    </label>
+                    <label>Amount to allocate (EUR)
+                        <input id="st-capital" inputmode="decimal" value="">
+                        <small class="muted">Empty: the current value of your portfolio.</small>
+                    </label>
+                    <label>Expected return of world equities (% per year, long term)
+                        <input id="st-mret" inputmode="decimal" value="6.5">
+                        <small class="muted">J.P. Morgan 2027 assumptions: 7.5 % in USD, about 6.5 % in EUR.</small>
+                    </label>
+                    <label>Euro short rate (% per year)
+                        <input id="st-rf" inputmode="decimal" value="2">
+                    </label>
+                    <label>Risk measured over
+                        <select id="st-window"><option value="60">5 years</option><option value="120" selected>10 years</option></select>
+                    </label>
+                </div>
+                <div class="alloc-actions">
+                    <label class="inline-check" data-st="targetvol"><input type="checkbox" id="st-cash" checked> Allow cash when the target is below what equities can give</label>
+                    <label class="inline-check" data-st="minvar maxsharpe targetvol"><input type="checkbox" id="st-stocks"> Include the satellite stocks (3 % each, 10 % in total at most)</label>
+                </div>
+                <p id="st-method-note" class="muted note"></p>
+                <div class="alloc-actions">
+                    <button type="submit" id="st-run" class="btn primary" disabled>Build the allocation</button>
+                    <button type="button" id="st-compare" class="btn" disabled>Compare the five methods</button>
+                </div>
+            </form>
+            <p id="st-error" class="form-error" role="alert"></p>
+        </section>
+        <div data-views="strategy" id="st-result"></div>
+
+        <!-- REBALANCE: from the current portfolio to the target -->
+        <section data-views="rebalance" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Rebalance</h2>
+                    <p class="muted">Compares your portfolio with your target allocation and says what to buy. Rule used by Vanguard and most index managers: look once a year, act when a line is more than 5 points (or 25 % of its target) away, and put new money into the lines below target first, so that you rarely have to sell.</p>
+                </div>
+            </div>
+            <div id="rb-target" class="muted"></div>
+            <form id="rb-form" novalidate>
+                <div class="alloc-form">
+                    <label>New money to invest now (EUR)
+                        <input id="rb-contrib" inputmode="decimal" value="0">
+                    </label>
+                    <label>Band (points)
+                        <input id="rb-band" inputmode="decimal" value="5">
+                    </label>
+                    <label>Band (share of the target, %)
+                        <input id="rb-rel" inputmode="decimal" value="25">
+                    </label>
+                </div>
+                <div class="alloc-actions">
+                    <label class="inline-check"><input type="checkbox" id="rb-sells"> Also sell what is above target (BoursoBank charges sales, a PEA has no tax on them)</label>
+                </div>
+                <div class="alloc-actions">
+                    <button type="submit" id="rb-run" class="btn primary">Compute the orders</button>
+                </div>
+            </form>
+            <p id="rb-error" class="form-error" role="alert"></p>
+        </section>
+        <div data-views="rebalance" id="rb-result"></div>
+
+        <!-- BACKTEST: walk-forward test of the allocation methods -->
+        <section data-views="backtest" class="panel">
+            <div class="topbar compact">
+                <div>
+                    <h2>Backtest: how would each method have behaved?</h2>
+                    <p class="muted">Replays an allocation method on the past: at each rebalance the weights are computed with the prices known at that date only, then held until the next one, with fees. Compared with MSCI World bought and held, and with the four regions in equal parts. Nothing is bought or sold.</p>
+                </div>
+            </div>
+            <form id="bt-form" novalidate>
+                <div class="alloc-form">
+                    <label>Method
+                        <select id="bt-strategy">
+                            <option value="market" selected>Global market (cap-weighted)</option>
+                            <option value="minvar">Minimum volatility</option>
+                            <option value="riskparity">Regional risk parity</option>
+                            <option value="maxsharpe">Best return per unit of risk (max Sharpe)</option>
+                            <option value="targetvol">Target volatility (efficient frontier)</option>
+                        </select>
+                    </label>
+                    <label>Target volatility (% per year, target-volatility method)
+                        <input id="bt-target" inputmode="decimal" value="12">
+                    </label>
+                    <label>Maximum number of lines
+                        <select id="bt-lines"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>8</option><option>10</option></select>
+                    </label>
+                    <label>Rebalance
+                        <select id="bt-rebalance"><option value="yearly" selected>Once a year (December)</option><option value="quarterly">Every quarter</option></select>
+                    </label>
+                    <label>Benchmark (buy and hold)
+                        <select id="bt-benchmark"><option value="CW8.PA" selected>Amundi MSCI World (CW8)</option><option value="CACC.PA">Amundi CAC 40 (CACC)</option></select>
+                    </label>
+                    <label>Fees per trade (basis points, 10 = 0.10 %)
+                        <input id="bt-fee" inputmode="decimal" value="10">
+                    </label>
+                    <label>Slippage per trade (basis points)
+                        <input id="bt-slip" inputmode="decimal" value="5">
+                    </label>
+                    <label>Start no earlier than (optional)
+                        <input id="bt-start" type="date">
+                    </label>
+                    <label>Out-of-sample from (optional)
+                        <input id="bt-split" type="date">
+                        <small class="muted">Choose your settings on the period BEFORE this date, then check the period after it.</small>
+                    </label>
+                    <label>Starting capital (EUR)
+                        <input id="bt-capital" inputmode="decimal" value="10000">
+                    </label>
+                </div>
+                <div class="alloc-actions">
+                    <button type="submit" id="bt-run" class="btn primary" disabled>Run the backtest</button>
+                    <button type="button" id="bt-compare" class="btn" disabled>Compare the five methods</button>
+                    <button type="button" id="bt-reset" class="btn">Reset settings</button>
+                </div>
+            </form>
+            <p id="bt-error" class="form-error" role="alert"></p>
+        </section>
+        <div data-views="backtest" id="bt-result"></div>
+    </main>
+</div>
+
+<dialog id="backup-dialog" class="wide">
+    <h2>Backup &amp; restore</h2>
+    <p class="muted">Everything personal is stored in this browser. A backup file lets you keep a copy or move your data to another computer: portfolio, operations, history and settings.</p>
+    <div class="backup-block">
+        <h3>1. Export</h3>
+        <p class="muted note">Downloads one JSON file with an integrity checksum. Market data caches (scores, news, quotes) are not included: they are reloaded from the server. The file contains your financial data: store it somewhere safe.</p>
+        <div class="actions"><button type="button" id="backup-export" class="btn primary">Download backup</button><span id="backup-last" class="muted small"></span></div>
+    </div>
+    <div class="backup-block">
+        <h3>2. Restore</h3>
+        <p class="muted note">Choose a backup file. It is checked first; nothing is changed until you confirm.</p>
+        <input id="backup-file" type="file" accept=".json,application/json" aria-label="Backup file">
+        <div id="backup-report" hidden></div>
+    </div>
+    <div class="actions"><button type="button" id="backup-close" class="btn">Close</button></div>
+</dialog>
+
+<dialog id="dialog">
+    <form id="form" novalidate>
+        <h2 id="dialog-title">Add position</h2>
+        <label>Ticker <input id="f-ticker" autocomplete="off" placeholder="ELIS or CSX5" required></label>
+        <label>Listed on
+            <select id="f-exchange">
+                <option value=".PA">Euronext Paris</option>
+                <option value=".AS">Euronext Amsterdam</option>
+                <option value=".BR">Euronext Brussels</option>
+                <option value=".LS">Euronext Lisbon</option>
+                <option value=".IR">Euronext Dublin</option>
+                <option value=".MI">Borsa Italiana (Milan)</option>
+                <option value=".DE">Xetra (Frankfurt)</option>
+                <option value=".MC">Bolsa de Madrid</option>
+                <option value=".VI">Wiener Börse (Vienna)</option>
+                <option value=".HE">Nasdaq Helsinki</option>
+            </select>
+        </label>
+        <p id="f-symbol" class="muted note symbol-preview" aria-live="polite"></p>
+        <label>Company name <input id="f-name" autocomplete="off" placeholder="Elis"></label>
+        <label>Shares <input id="f-shares" inputmode="decimal" placeholder="5" required></label>
+        <label>Average purchase price (EUR) <input id="f-cost" inputmode="decimal" placeholder="22,52" required></label>
+        <p id="f-error" class="form-error" role="alert"></p>
+        <div class="actions">
+            <button type="button" id="cancel-button" class="btn">Cancel</button>
+            <button type="submit" class="btn primary">Save position</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="tx-dialog">
+    <form id="tx-form" novalidate>
+        <h2>Add operation</h2>
+        <label>Type
+            <select id="t-type">
+                <option value="buy">Buy (purchase of shares)</option>
+                <option value="sell">Sell</option>
+                <option value="dividend">Dividend (net received)</option>
+                <option value="fee">Fee (broker, bank, transaction tax)</option>
+                <option value="deposit">Deposit (cash in)</option>
+                <option value="withdraw">Withdrawal (cash out)</option>
+            </select>
+        </label>
+        <div id="t-asset-fields">
+            <label>Ticker <input id="t-ticker" list="t-tickers" autocomplete="off" placeholder="BNP"></label>
+            <datalist id="t-tickers"></datalist>
+            <label>Name (optional) <input id="t-name" autocomplete="off" placeholder="BNP Paribas"></label>
+        </div>
+        <label>Date <input id="t-day" type="date" required></label>
+        <div id="t-trade-fields">
+            <label>Shares <input id="t-shares" inputmode="decimal" placeholder="10"></label>
+            <label>Unit price (EUR) <input id="t-price" inputmode="decimal" placeholder="70,25"></label>
+        </div>
+        <div id="t-fee-field">
+            <label>Fee (EUR, added to the total) <input id="t-fee" inputmode="decimal" placeholder="1,50"></label>
+        </div>
+        <div id="t-amount-field">
+            <label>Amount (EUR) <input id="t-amount" inputmode="decimal" placeholder="100,00"></label>
+        </div>
+        <label>Note (optional) <input id="t-note" autocomplete="off" placeholder="e.g. quarterly dividend"></label>
+        <p id="t-preview" class="muted note" aria-live="polite"></p>
+        <p id="t-error" class="form-error" role="alert"></p>
+        <div class="actions">
+            <button type="button" id="t-cancel" class="btn">Cancel</button>
+            <button type="submit" class="btn primary">Save operation</button>
+        </div>
+    </form>
+</dialog>
+
+<script src="backup.js?v=16"></script>
+<script src="allocation.js?v=16"></script>
+<script src="advice.js?v=16"></script>
+<script src="backtest.js?v=16"></script>
+<script src="strategy.js?v=18"></script>
+<script src="score.js?v=18"></script>
+<script src="app.js?v=18"></script>
+</body>
+</html>
